@@ -1,19 +1,24 @@
-"""San Diego pilot analysis commands."""
+"""San Diego pilot (UCSDH) commands. The figure is `cli fig4`."""
+
+from __future__ import annotations
+
+import logging
 
 import typer
 
-app = typer.Typer(help="San Diego pilot analysis commands.")
+logger = logging.getLogger(__name__)
+
+app = typer.Typer(help="San Diego pilot (UC San Diego Health) commands. Draw the figure with `cli fig4`.")
 
 
 @app.command()
-def heatmap(
-    batch: str | None = typer.Option(
-        None,
-        "--batch",
-        help="Limit analysis to this batch (e.g. 2025-12). Saves outputs to figures/<batch>/<batch>_XXX.",
-    ),
-) -> None:
-    """Generate agreement heatmap from UCSD Health pilot data."""
-    from src.ucsdh_analysis import main
+def stats() -> None:
+    """Print the numbers quoted in the San Diego results (records per patient, agreement overall and per prompt)."""
+    from src.figures import SourceDataUnavailableError
+    from src.ucsdh.stats import main_stats
 
-    main(batch=batch)
+    try:
+        main_stats()
+    except SourceDataUnavailableError as err:
+        logger.error(str(err))  # noqa: TRY400
+        raise typer.Exit(code=1) from None

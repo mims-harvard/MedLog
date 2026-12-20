@@ -28,6 +28,10 @@ check: ##@ Run code quality tools
 	@echo "Linting code..."
 	@uv run pre-commit run -a
 
+.PHONY: figures
+figures: ##@ Draw every figure of the paper from its source data
+	@uv run cli all
+
 .PHONY: clean
 clean: ##@ Clean up caches and build artifacts
 	@echo "Cleaning up the project..."

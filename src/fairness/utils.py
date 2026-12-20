@@ -1,4 +1,4 @@
-"""Fairness core metrics, constants, and helper utilities."""
+"""Fairness core metrics and helper utilities."""
 
 import warnings
 
@@ -6,34 +6,8 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-# ── Constants ──────────────────────────────────────────────────────────────────
-
-PALETTE = {
-    "red":    {"dark": "#E64B35", "light": "#F39B7F"},
-    "blue":   {"light": "#4DBBD5", "dark": "#8491B4"},
-    "green":  {"dark": "#00A087", "light": "#91D1C2"},
-    "brown":  {"dark": "#7E6148", "light": "#B09C85"},
-    "purple": {"dark": "#6A3D9A", "light": "#CAB2D6"},
-    "yellow": {"dark": "#D4B013", "light": "#F3E08C"},
-    "accent_blue": "#3C5488",
-    "accent_red":  "#DC0000",
-}
-SEX_PALETTE = {"Male": PALETTE["accent_blue"], "Female": PALETTE["red"]["dark"]}
-SUBGROUP_COLORS = [
-    PALETTE["accent_blue"], PALETTE["red"]["dark"],  PALETTE["green"]["dark"],
-    PALETTE["purple"]["dark"], PALETTE["yellow"]["dark"], PALETTE["brown"]["dark"],
-    PALETTE["blue"]["light"],  PALETTE["red"]["light"],
-]
-
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
-
-def _strip_prefix(metric_name):
-    """'AUROC – Circulatory failure (8 h)' -> 'Circulatory failure (8 h)'"""
-    for sep in [" \u2013 ", " -- "]:
-        if sep in metric_name:
-            return metric_name.split(sep, 1)[1]
-    return metric_name
 
 
 def _build_patient_index(patient_ids):
@@ -69,10 +43,7 @@ def cluster_bootstrap_auc(y_true, y_score, patient_ids,
         idx = np.concatenate([np.tile(pat_to_idx[p], c) for p, c in zip(unique_boot_pats, counts)])
 
         yb, sb = y_true[idx], y_score[idx]
-        # Skip degenerate resamples where AUC is undefined (all labels
-        # identical).  Alternative: assign AUC=0.5, but that assumes a
-        # random classifier, biasing the distribution in the opposite
-        # direction.  Rejection sampling is standard practice.
+        # Skip resamples where AUC is undefined (all labels identical).
         if yb.sum() < 1 or (len(yb) - yb.sum()) < 1:
             continue
         with warnings.catch_warnings():
@@ -170,8 +141,6 @@ def find_threshold_for_fpr(y_true, y_score, target_fpr=0.01):
 
     Uses ``method='higher'`` so the threshold is always at or above the exact
     quantile, guaranteeing achieved FPR <= *target_fpr* even with tied scores.
-    Assumes continuous model outputs (neural-network probabilities); with heavily
-    discretised scores the achieved FPR may be noticeably below the target.
     """
     neg_scores = y_score[y_true == 0]
     if len(neg_scores) == 0:
@@ -250,62 +219,10 @@ def compute_ece(y_true, y_prob, n_bins=10, strategy="uniform"):
     return ece
 
 
-def compute_reliability_curve(y_true, y_prob, n_bins=15, strategy='quantile'):
-    """Return (midpoints, frac_pos, counts, se) for reliability diagrams.
-
-    Parameters
-    ----------
-    strategy : 'quantile' (default) or 'uniform'
-        'quantile' — equal-count bins; avoids empty bins in sparse high-probability regions.
-        'uniform'  — equal-width probability bins (original behaviour).
-    se : binomial standard error sqrt(p*(1-p)/n) per bin; NaN for empty bins.
-    """
-    y_true = np.asarray(y_true, dtype=float)
-    y_prob = np.asarray(y_prob, dtype=float)
-
-    if strategy == 'quantile':
-        if len(y_true) < n_bins * 5:
-            n_bins_orig = n_bins
-            n_bins = max(1, len(y_true) // 5)
-            if n_bins < n_bins_orig:
-                warnings.warn(
-                    f"compute_reliability_curve: n_bins reduced {n_bins_orig}→{n_bins} "
-                    f"(need ≥5 obs/bin, got {len(y_true)} samples)",
-                    stacklevel=2,
-                )
-        sort_idx = np.argsort(y_prob)
-        y_s = y_true[sort_idx]
-        p_s = y_prob[sort_idx]
-        bins = np.array_split(np.arange(len(y_s)), n_bins)
-        midpoints = np.array([p_s[b].mean() if len(b) else np.nan for b in bins])
-        frac_pos  = np.array([y_s[b].mean()  if len(b) else np.nan for b in bins])
-        counts    = np.array([len(b)                                 for b in bins], dtype=int)
-    else:  # uniform
-        bin_edges, masks = _uniform_bin_masks(y_prob, n_bins)
-        midpoints = (bin_edges[:-1] + bin_edges[1:]) / 2
-        frac_pos  = np.full(n_bins, np.nan)
-        counts    = np.zeros(n_bins, dtype=int)
-        for b, mask in enumerate(masks):
-            counts[b] = int(mask.sum())
-            if mask.sum() > 0:
-                frac_pos[b] = y_true[mask].mean()
-
-    se = np.where(
-        counts > 0,
-        np.sqrt(frac_pos * (1.0 - frac_pos) / np.maximum(counts, 1)),
-        np.nan,
-    )
-    return midpoints, frac_pos, counts, se
-
-
 def _extract_ys_pids(grp, score_col, label_col, patient_col="patient_id"):
     """Extract finite (y, scores, patient_ids) from a DataFrame group.
 
-    Labels are rounded to {0, 1} via ``np.round``.  This is a defensive cast
-    for binary endpoint labels that may have floating-point representation noise
-    after parquet serialisation (e.g. 0.9999999 or 1.0000001).  The function
-    assumes upstream labels are binary; feeding soft / probabilistic labels will
-    silently binarise them at the 0.5 boundary.
+    Labels are rounded to {0, 1} via ``np.round``.
     """
     y = grp[label_col].astype(float).values
     s = grp[score_col].astype(float).values

@@ -1,21 +1,24 @@
-"""New York pilot analysis commands."""
+"""New York pilot commands. The figure is `cli fig5`."""
+
+from __future__ import annotations
+
+import logging
 
 import typer
 
-app = typer.Typer(help="New York pilot analysis commands.")
+logger = logging.getLogger(__name__)
 
-
-@app.command()
-def figures() -> None:
-    """Render Figure 5 panels a through f from cached aggregates."""
-    from src.mssm_analysis import main_figures
-
-    main_figures()
+app = typer.Typer(help="New York pilot (Mount Sinai) commands. Draw the figure with `cli fig5`.")
 
 
 @app.command()
 def stats() -> None:
-    """Print MSSM reported statistics (calibration gaps + weather deltas) for Figure 5."""
-    from src.mssm_analysis import main_stats
+    """Print the numbers quoted in the New York results (AUROC, calibration gaps, evening service mix, weather)."""
+    from src.figures import SourceDataUnavailableError
+    from src.mssm.stats import main_stats
 
-    main_stats()
+    try:
+        main_stats()
+    except SourceDataUnavailableError as err:
+        logger.error(str(err))  # noqa: TRY400
+        raise typer.Exit(code=1) from None
