@@ -205,57 +205,7 @@ If you use MedLog, please cite:
 ```bibtex
 @article{noori_universal_2026,
   title   = {A universal log for medical {AI}},
-  author  = {Noori, Ayush and
-            Boussina, Aaron E. and
-            Bich, Hai Ho and
-            Anibal, James and
-            Maslinski, Julia and
-            Burger, Manuel and
-            Faltys, Martin and
-            Rodman, Adam and
-            Karthikesalingam, Alan and
-            Blasimme, Alessandro and
-            Itwaru, Annelia and
-            Kaplan, Ben and
-            Mateen, Bilal A. and
-            Longhurst, Christopher A. and
-            Yang, Daniel and
-            deBronkart, Dave and
-            Vayena, Effy and
-            Sergeev, Fedor and
-            Galea, Gauden and
-            Duong, Ha Thi Hai and
-            Wolf, III, Harold F. and
-            Waxman, Jacob and
-            Schefold, Joerg C. and
-            Mandel, Joshua C. and
-            Rotich, Juliana and
-            Mandl, Kenneth D. and
-            Poursoltan, Lily and
-            Mustafa, Maryam and
-            Miles, Melissa and
-            Shah, Nigam H. and
-            Dagan, Noa and
-            Bodanki, Pavan and
-            Lee, Peter and
-            Koralus, Philipp and
-            Parchure, Prathamesh and
-            Timsina, Prem and
-            Balicer, Ran D. and
-            Korom, Robert and
-            Mahoney, Scott and
-            Hain, Seth and
-            Wong, Tien Yin and
-            Mundel, Trevor and
-            Natarajan, Vivek and
-            Sakhuja, Ankit and
-            Glicksberg, Benjamin S. and
-            Thwaites, C. Louise and
-            R{\"a}tsch, Gunnar and
-            Singh, Karandeep and
-            Clifton, David A. and
-            Kohane, Isaac S. and
-            Zitnik, Marinka},
+  author  = {Noori, Ayush and Boussina, Aaron E. and Bich, Hai Ho and Anibal, James and Maslinski, Julia and Burger, Manuel and Faltys, Martin and Rodman, Adam and Karthikesalingam, Alan and Blasimme, Alessandro and Itwaru, Annelia and Kaplan, Ben and Mateen, Bilal A. and Longhurst, Christopher A. and Yang, Daniel and deBronkart, Dave and Vayena, Effy and Sergeev, Fedor and Galea, Gauden and Duong, Ha Thi Hai and Wolf, III, Harold F. and Waxman, Jacob and Schefold, Joerg C. and Mandel, Joshua C. and Rotich, Juliana and Mandl, Kenneth D. and Poursoltan, Lily and Mustafa, Maryam and Miles, Melissa and Shah, Nigam H. and Dagan, Noa and Bodanki, Pavan and Lee, Peter and Koralus, Philipp and Parchure, Prathamesh and Timsina, Prem and Balicer, Ran D. and Korom, Robert and Mahoney, Scott and Hain, Seth and Wong, Tien Yin and Mundel, Trevor and Natarajan, Vivek and Sakhuja, Ankit and Glicksberg, Benjamin S. and Thwaites, C. Louise and R{\"a}tsch, Gunnar and Singh, Karandeep and Clifton, David A. and Kohane, Isaac S. and Zitnik, Marinka},
   journal = {Nature},
   year    = {2026},
   doi     = {10.1038/s41586-026-11510-7},
