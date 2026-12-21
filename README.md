@@ -174,7 +174,7 @@ make check                   # lockfile consistency + ruff lint/format
 
 ## Development team
 
-MedLog is developed by a global team across 55 institutions and 11 countries. Learn more at **[medlogprotocol.ai](https://medlogprotocol.ai/)**. Authors who contributed to code in this repository include:
+MedLog is developed by a global team across 55 institutions and 12 countries. Learn more at **[medlogprotocol.ai](https://medlogprotocol.ai/)**. Authors who contributed to code in this repository include:
 
 - [Ayush Noori](https://www.ayushnoori.com/) (lead author)
 - Aaron E. Boussina
