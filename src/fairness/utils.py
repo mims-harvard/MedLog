@@ -139,13 +139,16 @@ def _compute_subgroup_metric(y_true, y_score, metric_type, global_threshold=np.n
 def find_threshold_for_fpr(y_true, y_score, target_fpr=0.01):
     """Find the decision threshold achieving *target_fpr* on the full population.
 
-    Uses ``method='higher'`` so the threshold is always at or above the exact
-    quantile, guaranteeing achieved FPR <= *target_fpr* even with tied scores.
+    Predictions include scores equal to the threshold. If including the
+    boundary score would exceed the budget, exclude the entire tie group.
     """
     neg_scores = y_score[y_true == 0]
     if len(neg_scores) == 0:
         return np.nan
-    return np.quantile(neg_scores, 1.0 - target_fpr, method='higher')
+    threshold = np.quantile(neg_scores, 1.0 - target_fpr, method='higher')
+    if np.mean(neg_scores >= threshold) > target_fpr:
+        return np.nextafter(threshold, np.inf, dtype=np.result_type(neg_scores, 1.0))
+    return threshold
 
 
 def compute_tpr_fpr_at_threshold(y_true, y_score, threshold):
